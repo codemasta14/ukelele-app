@@ -24,8 +24,13 @@ Where the fingers go on the ukulele to play a chord, shown as a diagram and play
 _Avoid_: fingering, chord chart
 
 **Transpose**:
-Move the key and every key chord up or down by the same number of steps, so the song suits her singing range.
+Move the key and every key chord up or down, one half step per tap, so the song suits her singing range.
 _Avoid_: shift, change key
+
+**Easy key**:
+A key whose chords are mostly simple shapes on the ukulele (C, G, F, A, D and their matching minor keys),
+marked with a star so she can pick a key that suits both her voice and her fingers.
+_Avoid_: beginner key, simple key
 
 ## Relationships
 
