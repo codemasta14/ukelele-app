@@ -22,5 +22,8 @@ __pycache__/
 Thumbs.db
 desktop.ini
 
+# Separate copies of the project used by side sessions
+.claude/worktrees/
+
 # Personal Claude Code settings
 .claude/settings.local.json
