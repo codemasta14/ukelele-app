@@ -9,9 +9,14 @@ tells her its key, and shows the chords that usually go with that key so she can
 The musical home of a song, such as G major or A minor, which the app works out by listening.
 _Avoid_: scale, tonality
 
+**Listening**:
+The app hearing a song through the microphone while she plays it out loud from another device.
+_Avoid_: recording, uploading
+
 **Key chords**:
-The handful of chords that songs in a given key most often use (for G major: G, C, D, Em).
-The app offers these as a starting point, not as the song's actual chords in order.
+The six chords the app offers for a **Key**, as a starting point rather than the song's actual chords in order.
+They are four **main chords** (for G major: G, C, D, Em) shown big, and two **extra chords** (Am, Bm) shown smaller.
+The seventh, rarely used chord of the key is left out.
 _Avoid_: suggested chords, song chords
 
 **Chord shape**:
