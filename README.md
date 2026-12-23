@@ -5,23 +5,17 @@ writes the code. You don't need to know how to code.
 
 ## How to start
 
-1. Open the terminal.
-2. Go to the project folder:
+The first time, do the [one-time setup](#one-time-setup) below. After that:
 
-   ```bash
-   cd ukelele-app
-   ```
+1. Open the Claude desktop app and go to the **Code** tab.
+2. Open your main session. If you don't have one yet, start a new **local** session and choose the `ukelele-app` folder.
+3. Type `hi, what do I do?`
 
-3. Start Claude:
+Claude will look at where you are and give you one next step.
 
-   ```bash
-   claude
-   ```
-
-4. Type `hi, what do I do?`
-
-Claude will look at where you are and give you one next step. The first time, do the
-[one-time setup](#one-time-setup) below.
+Keep coming back to this main session. For bigger ideas, Claude will sometimes show a card that opens a separate
+session to build one piece. Click it, work there until the piece is done, then return to your main session and
+say "I'm back".
 
 ## The main commands
 
@@ -41,7 +35,7 @@ Always start by talking through your idea. Claude then picks the route that fits
 | `/grill-with-docs` | The same conversation about your idea. |
 | `/to-spec` | Claude writes down what you agreed. Stay in the same conversation. |
 | `/to-tickets` | Claude splits the plan into small pieces called tickets. Stay in the same conversation. |
-| `/implement #12` | Claude builds one ticket. Use the number Claude gives you, and type `/clear` first to start a new conversation. Repeat until the tickets are done. |
+| `/implement #12` | Claude builds one ticket. Claude shows a card that opens a separate session for it. Repeat until the tickets are done. |
 
 When it's built, try your app and pick what's next from [IDEAS.md](IDEAS.md).
 
@@ -59,19 +53,17 @@ You can ask anything, as often as you like.
 
 ## One-time setup
 
-You need Claude Code, Git and the GitHub command line tool (`gh`) installed and signed in, and this
+You need the Claude desktop app, Git and the GitHub command line tool (`gh`) installed and signed in, and this
 project downloaded to your computer.
 
-1. In the terminal, before starting Claude, add the commands above:
-
-   ```bash
-   claude plugin install mattpocock-skills@claude-plugins-official
-   ```
-
-2. Start Claude as shown in [How to start](#how-to-start), then type:
+1. In the app's **Code** tab, start a new **local** session and choose the `ukelele-app` folder. Don't choose a cloud session: the commands above may not work there.
+2. Click **+** next to the message box, then **Plugins**, and add `mattpocock-skills`.
+3. Type:
 
    ```
    /setup-matt-pocock-skills
    ```
 
-3. When it asks where to keep track of work, choose **GitHub Issues**. Say yes to its other suggestions.
+   If Claude doesn't know that command, start a new local session in the same folder and try again.
+
+4. When it asks where to keep track of work, choose **GitHub Issues**. Say yes to its other suggestions.

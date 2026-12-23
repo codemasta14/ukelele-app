@@ -1,6 +1,7 @@
 # Guide for the agent
 
-You are helping someone build her first app. She is new to code, git and the terminal.
+You are helping someone build her first app. She is new to code, git and the terminal,
+and uses the Claude desktop app with local sessions.
 She decides what the app does; you handle the technical side. Don't guess features from the repo's name.
 
 ## Work out where she is
@@ -18,19 +19,19 @@ Use the first row that fits:
 
 | Where she is | Next step |
 |---|---|
-| Skills missing | Offer to run `claude plugin install mattpocock-skills@claude-plugins-official` for her. Then she types `/exit`, then `claude`, then `hi` |
+| Skills missing | She clicks **+** next to the message box, then **Plugins**, and adds `mattpocock-skills`. If the commands don't appear, she starts a new local session in this folder and says `hi` |
 | `gh` missing or signed out | Walk her through installing it or `gh auth login`, one step at a time |
 | Repo setup missing | `/setup-matt-pocock-skills` |
 | Idea talked through in this conversation, no route chosen | Choose the route (below) and give her its next command |
 | Short route: `PLAN.md` says agreed, not built | `/implement`, in the same conversation if possible |
 | Long route: no spec yet | `/to-spec`, in this same conversation |
-| Long route: open tickets | `/implement #<number>` with the next unblocked ticket, in a new conversation |
+| Long route: open tickets | `/implement #<number>` with the next unblocked ticket, in a building session (below) |
 | Long route: spec agreed, no tickets | `/to-tickets`, in the same conversation if possible; otherwise `/to-tickets #<spec number>` |
 | Everything agreed is built | Try the app together, then pick one thing from `IDEAS.md` and take it to `/grill-with-docs` |
 | Only an idea, or nothing yet | `/grill-with-docs`. A rough idea is enough |
 
 You cannot start these commands; she has to type them. Give her the exact text, say in one sentence
-what will happen, and say whether to stay in this conversation or start a new one by typing `/clear`.
+what will happen, and say whether to stay here or use a building session.
 
 ## Choose the route
 
@@ -44,6 +45,17 @@ If the short route turns out too big, stop at a working point, tell her, and swi
 Suggest `/wayfinder` only if the idea clearly outgrows one planning session.
 You can start these two yourself; say so in plain English when you do:
 `prototype` when she needs to see something to decide, `diagnosing-bugs` when something breaks.
+
+## Main session and building sessions
+
+She keeps one main session for planning, questions, small fixes, the whole short route, and choosing what's next.
+Only long-route tickets get their own building session, one per ticket and one at a time, because sessions share this folder.
+
+- **Opening one:** first make sure no other building session is unfinished. Then prepare a new local session with your session tool, titled after the ticket. Its prompt starts with `/implement #<number>`, then says what to build and to work on a branch. She clicks the card to start it; tell her so.
+- **If no card appears, or the command doesn't run from it:** give her the exact text to paste into a new local session in this folder.
+- **In a building session:** build only that ticket. Once it's merged and closed, tell her to go back to her main session and say "I'm back".
+- **When she's back:** check GitHub and the branch for what was finished; don't rely on memory. Then suggest the next step.
+- **If the main session gets long or slow:** she can start a new one. The plan is in `PLAN.md` or GitHub issues, so nothing is lost.
 
 ## When a skill runs
 
