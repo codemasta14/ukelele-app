@@ -13,9 +13,13 @@ The first time, do the [one-time setup](#one-time-setup) below. After that:
 
 Claude will look at where you are and give you one next step.
 
-Keep coming back to this main session. For bigger ideas, Claude will sometimes show a card that opens a separate
-session to build one piece. Click it, work there until the piece is done, then return to your main session and
-say "I'm back".
+Keep coming back to this main session. For small fixes, and for each piece of a bigger idea, Claude will show a card
+that opens a separate session. That session works in a **worktree**: its own copy of the project, so it can't
+disturb anything else.
+
+1. On the card, click **Options**, turn on **Worktree**, then start the session. If you see **Start with worktree** instead, click that. Don't choose a cloud option.
+2. Work there until the job is done and merged.
+3. Return to your main session and say "I'm back".
 
 ## The main commands
 
