@@ -104,9 +104,11 @@ When a step needs her to click through a website or enter a secret, use `wizard`
 
 Keep this section up to date.
 
-- **Tech:** not chosen yet
-- **Run:** not chosen yet
-- **Test:** not chosen yet
+- **Tech:** a website in TypeScript, built with Vite, no framework. Key detection runs in the browser
+  (`src/keyFinder.ts`); music facts and chord shapes are in `src/music.ts`. Needs Node (installed with Homebrew).
+- **Run:** `npm install` once, then `npm run dev` and open http://localhost:5173. The microphone works on
+  localhost, or on an https address once online.
+- **Test:** `npm test` (Vitest); `npm run typecheck` for types; `npm run build` makes the site in `dist/`
 - **Live address:** not deployed yet
 
 ## Agent skills
