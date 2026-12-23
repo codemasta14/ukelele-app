@@ -109,7 +109,7 @@ Keep this section up to date.
 - **Run:** `npm install` once, then `npm run dev` and open http://localhost:5173. The microphone works on
   localhost, or on an https address once online.
 - **Test:** `npm test` (Vitest); `npm run typecheck` for types; `npm run build` makes the site in `dist/`
-- **Live address:** not deployed yet
+- **Live address:** https://codemasta14.github.io/ukelele-app/ (deployed by `.github/workflows/deploy.yml` on every merge to main)
 
 ## Agent skills
 
