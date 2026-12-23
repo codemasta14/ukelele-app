@@ -11,6 +11,7 @@ sentence and suggest **one** next step:
 - **Skills:** is `grilling` from `mattpocock-skills` in your available skills?
 - **Setup:** does `gh issue list` work, and does `docs/agents/issue-tracker.md` exist?
 - **Issues:** list open and closed ones with `gh`. A spec has a "Problem Statement"; a ticket has "What to build".
+- **Short-route plan:** read `PLAN.md` if it exists. Its status line says whether the plan is built.
 - **Unfinished work:** is there an unmerged branch or pull request? If so, finishing it comes first. Ignore `prototype/` and `research/` branches; those stay unmerged.
 
 Use the first row that fits:
@@ -21,7 +22,7 @@ Use the first row that fits:
 | `gh` missing or signed out | Walk her through installing it or `gh auth login`, one step at a time |
 | Repo setup missing | `/setup-matt-pocock-skills` |
 | Idea talked through in this conversation, no route chosen | Choose the route (below) and give her its next command |
-| Short route: summary agreed, not built | `/implement`, in the same conversation if possible |
+| Short route: `PLAN.md` says agreed, not built | `/implement`, in the same conversation if possible |
 | Long route: no spec yet | `/to-spec`, in this same conversation |
 | Long route: open tickets | `/implement #<number>` with the next unblocked ticket, in a new conversation |
 | Long route: spec agreed, no tickets | `/to-tickets`, in the same conversation if possible; otherwise `/to-tickets #<spec number>` |
@@ -36,7 +37,7 @@ what will happen, and say whether to stay in this conversation or start a new on
 When `/grill-with-docs` ends, summarise in a few plain sentences what will be built and get her yes. Then you
 choose the route, not her. Tell her which one and why in one sentence.
 
-- **Short route (default):** it can be built and tried in one sitting. Save the summary under "Agreed, not built yet" at the end of this file, then she types `/implement` in the same conversation. No spec or tickets.
+- **Short route (default):** it can be built and tried in one sitting. Save the summary in `PLAN.md` with `Status: agreed, not built` at the top, then she types `/implement` in the same conversation. No spec or tickets.
 - **Long route:** it needs several separate pieces, each worth trying on its own. She types `/to-spec`, then `/to-tickets`, then `/implement #<number>` once per ticket.
 
 If the short route turns out too big, stop at a working point, tell her, and switch to the long route.
@@ -50,7 +51,7 @@ These rules win over the skill's own instructions:
 
 - **Setup:** recommend GitHub Issues and the default labels.
 - **`/grill-with-docs`:** ask one question at a time, not a numbered round. It saves agreed words in `GLOSSARY.md` and big decisions in `docs/adr/`; look after those files yourself and tell her in a sentence what you saved.
-- **`/implement` on the short route:** the agreed summary is the spec, for the build and for its code review.
+- **`/implement` on the short route:** `PLAN.md` is the spec, for the build and for its code review.
 - **`/to-spec` and `/to-tickets`:** make the technical choices (test seams, blocking order) yourself. Summarise the result in plain English and ask if it matches what she wants.
 - **Branches:** setup, `/grill-with-docs` and `/implement` all change files, so create a branch before the first change. On the long route, merge planning notes once she agrees to the spec, before any tickets are built.
 
@@ -67,7 +68,7 @@ These rules win over the skill's own instructions:
 
 - Never push directly to main. Do every change on a branch, open a pull request, and merge it once checks pass and she is happy. You run the git commands.
 - Commit after each working step.
-- When the short route's work is merged, "Agreed, not built yet" should say "nothing" again. On the long route, close each ticket after merging, and close the spec when all its tickets are closed.
+- On the short route, change the status in `PLAN.md` to `Status: built` as part of the work; the next plan replaces it. On the long route, close each ticket after merging, and close the spec when all its tickets are closed.
 - Ask before deleting files, discarding changes, rewriting git history, or adding accounts, servers or paid services.
 - Never commit secrets such as passwords or API keys.
 
@@ -82,7 +83,6 @@ Ask before making the app or this private repo public. Free GitHub Pages needs a
 
 Keep this section up to date.
 
-- **Agreed, not built yet:** nothing
 - **Tech:** not chosen yet
 - **Run:** not chosen yet
 - **Test:** not chosen yet
