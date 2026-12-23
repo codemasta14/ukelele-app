@@ -29,7 +29,7 @@ Type these to Claude, in this order. Claude will tell you when it's time for eac
 
 | Type this | What happens |
 |---|---|
-| `/grill-me` | Claude asks questions about your idea until it's clear. A rough idea is fine. |
+| `/grill-with-docs` | Claude asks questions about your idea until it's clear, and saves notes as you go. A rough idea is fine. |
 | `/to-spec` | Claude writes down what you agreed. Stay in the same conversation. |
 | `/to-tickets` | Claude splits the plan into small pieces called tickets. Stay in the same conversation. |
 | `/implement #12` | Claude builds one ticket. Use the number Claude gives you. Type `/clear` first to start a new conversation. |
