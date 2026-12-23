@@ -15,7 +15,7 @@ import {
 const G_MAJOR: Key = { tonic: 7, mode: "major" };
 const E_MINOR: Key = { tonic: 4, mode: "minor" };
 
-const names = (chords: Chord[]) => chords.map(chordName);
+const names = (chords: Chord[], key: Key) => chords.map((c) => chordName(c, key));
 
 describe("key names", () => {
   it("names major and minor keys", () => {
@@ -29,20 +29,30 @@ describe("key names", () => {
 describe("key chords", () => {
   it("gives the four main and two extra chords of a major key", () => {
     const chords = keyChords(G_MAJOR);
-    expect(names(chords.main)).toEqual(["G", "C", "D", "Em"]);
-    expect(names(chords.extra)).toEqual(["Am", "Bm"]);
+    expect(names(chords.main, G_MAJOR)).toEqual(["G", "C", "D", "Em"]);
+    expect(names(chords.extra, G_MAJOR)).toEqual(["Am", "Bm"]);
   });
 
   it("gives a minor key the same chords as the major key that shares them", () => {
     const chords = keyChords(E_MINOR);
-    expect(names(chords.main)).toEqual(["Em", "C", "G", "D"]);
-    expect(names(chords.extra)).toEqual(["Am", "Bm"]);
+    expect(names(chords.main, E_MINOR)).toEqual(["Em", "C", "G", "D"]);
+    expect(names(chords.extra, E_MINOR)).toEqual(["Am", "Bm"]);
+  });
+
+  it("spells notes the way musicians write them in each key", () => {
+    expect(keyName({ tonic: 1, mode: "major" })).toBe("D♭ major");
+    expect(keyName({ tonic: 8, mode: "minor" })).toBe("G♯ minor");
+    const aFlat: Key = { tonic: 8, mode: "major" };
+    expect(keyChords(aFlat).main.map((c) => chordName(c, aFlat))).toEqual(["A♭", "D♭", "E♭", "Fm"]);
+    const gSharpMinor: Key = { tonic: 8, mode: "minor" };
+    expect(keyChords(gSharpMinor).main.map((c) => chordName(c, gSharpMinor))).toEqual(["G♯m", "E", "B", "F♯"]);
   });
 
   it("works for a key that needs flats", () => {
-    const chords = keyChords({ tonic: 10, mode: "major" });
-    expect(names(chords.main)).toEqual(["B♭", "E♭", "F", "Gm"]);
-    expect(names(chords.extra)).toEqual(["Cm", "Dm"]);
+    const bFlat: Key = { tonic: 10, mode: "major" };
+    const chords = keyChords(bFlat);
+    expect(names(chords.main, bFlat)).toEqual(["B♭", "E♭", "F", "Gm"]);
+    expect(names(chords.extra, bFlat)).toEqual(["Cm", "Dm"]);
   });
 });
 

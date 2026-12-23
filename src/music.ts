@@ -7,7 +7,8 @@ export interface Key {
   mode: Mode;
 }
 
-export type Quality = "major" | "minor";
+/** A chord is major or minor, just like a key. */
+export type Quality = Mode;
 export interface Chord {
   root: number;
   quality: Quality;
@@ -16,20 +17,30 @@ export interface Chord {
 /** Frets for the G, C, E and A strings, in that order. 0 means the open string. */
 export type Shape = readonly [number, number, number, number];
 
-const NOTE_NAMES = ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"];
+const SHARP_NAMES = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
+const FLAT_NAMES = ["C", "D♭", "D", "E♭", "E", "F", "G♭", "G", "A♭", "A", "B♭", "B"];
+/** The most familiar name for each note when no key is given. */
+const PLAIN_NAMES = ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"];
 
-const mod12 = (n: number) => ((n % 12) + 12) % 12;
+// Keys musicians write with flats (F, B♭, E♭, A♭, D♭ major; D, G, C, F, B♭, E♭ minor).
+const FLAT_MAJOR_TONICS = new Set([5, 10, 3, 8, 1]);
+const FLAT_MINOR_TONICS = new Set([2, 7, 0, 5, 10, 3]);
 
-export function noteName(note: number): string {
-  return NOTE_NAMES[mod12(note)];
+export const mod12 = (n: number) => ((n % 12) + 12) % 12;
+
+function namesFor(key: Key): string[] {
+  const flats = key.mode === "major" ? FLAT_MAJOR_TONICS : FLAT_MINOR_TONICS;
+  return flats.has(mod12(key.tonic)) ? FLAT_NAMES : SHARP_NAMES;
 }
 
 export function keyName(key: Key): string {
-  return `${noteName(key.tonic)} ${key.mode}`;
+  return `${namesFor(key)[mod12(key.tonic)]} ${key.mode}`;
 }
 
-export function chordName(chord: Chord): string {
-  return noteName(chord.root) + (chord.quality === "minor" ? "m" : "");
+/** A chord's name, spelled to match the key it belongs to (if given). */
+export function chordName(chord: Chord, key?: Key): string {
+  const names = key ? namesFor(key) : PLAIN_NAMES;
+  return names[mod12(chord.root)] + (chord.quality === "minor" ? "m" : "");
 }
 
 const chord = (root: number, quality: Quality): Chord => ({ root: mod12(root), quality });
@@ -87,7 +98,7 @@ const MINOR_SHAPES: Shape[] = [
   [1, 0, 1, 3], // Fm
   [2, 1, 2, 0], // F♯m
   [0, 2, 3, 1], // Gm
-  [1, 3, 4, 2], // G♯m
+  [1, 3, 4, 2], // G♯m (A♭m)
   [2, 0, 0, 0], // Am
   [3, 1, 1, 1], // B♭m
   [4, 2, 2, 2], // Bm
@@ -99,11 +110,14 @@ export function chordShape(c: Chord): Shape {
 
 // Standard re-entrant tuning: G4, C4, E4, A4.
 const OPEN_STRINGS = [
-  { note: 7, frequency: 392.0 },
-  { note: 0, frequency: 261.63 },
-  { note: 4, frequency: 329.63 },
-  { note: 9, frequency: 440.0 },
+  { name: "G", note: 7, frequency: 392.0 },
+  { name: "C", note: 0, frequency: 261.63 },
+  { name: "E", note: 4, frequency: 329.63 },
+  { name: "A", note: 9, frequency: 440.0 },
 ];
+
+/** The strings' names, left to right as drawn in a chord shape. */
+export const STRING_NAMES = OPEN_STRINGS.map((s) => s.name);
 
 /** The note (0–11) each string plays in this shape. */
 export function shapeNotes(shape: Shape): number[] {

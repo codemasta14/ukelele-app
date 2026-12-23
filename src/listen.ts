@@ -24,6 +24,11 @@ export async function startListening(
     );
   }
 
+  // Create the audio context straight away, while the browser still counts this as part of
+  // the tap. Safari otherwise starts it paused, and the app would hear only silence.
+  const context = new AudioContext();
+  void context.resume();
+
   let stream: MediaStream;
   try {
     stream = await navigator.mediaDevices.getUserMedia({
@@ -31,16 +36,24 @@ export async function startListening(
       audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
     });
   } catch {
+    void context.close();
     throw new ListenError(
       "The app needs your permission to use the microphone. Allow it in your browser's settings, then tap Listen again.",
     );
   }
 
-  const context = new AudioContext();
   const analyser = context.createAnalyser();
-  analyser.fftSize = FFT_SIZE;
-  analyser.smoothingTimeConstant = 0;
-  context.createMediaStreamSource(stream).connect(analyser);
+  try {
+    analyser.fftSize = FFT_SIZE;
+    analyser.smoothingTimeConstant = 0;
+    context.createMediaStreamSource(stream).connect(analyser);
+    await context.resume();
+  } catch (error) {
+    // Never leave the microphone switched on if setting up fails.
+    stream.getTracks().forEach((track) => track.stop());
+    void context.close();
+    throw error;
+  }
 
   const finder = new KeyFinder(context.sampleRate, FFT_SIZE);
   const spectrum = new Float32Array(analyser.frequencyBinCount);

@@ -7,13 +7,18 @@ import { strum } from "./strum";
 
 const LISTEN_SECONDS = 25;
 
+/** Which of the key guesses she is looking at. */
+type Choice = "best" | "second";
+
 type Screen =
   | { kind: "start"; message?: string }
   | { kind: "listening"; secondsSoFar: number }
-  | { kind: "result"; guesses: Guesses; chosen: "best" | "second"; halfSteps: number };
+  | { kind: "result"; guesses: Guesses; chosen: Choice; halfSteps: number };
 
 let screen: Screen = { kind: "start" };
 let listening: Listening | undefined;
+/** Set when Done listening is tapped before the microphone is ready. */
+let finishSoon = false;
 const app = document.querySelector<HTMLDivElement>("#app")!;
 
 function show(next: Screen): void {
@@ -50,12 +55,12 @@ function updateCountdown(secondsSoFar: number): void {
   app.querySelector<HTMLDivElement>(".progress div")!.style.width = `${countdownPercent(secondsSoFar)}%`;
 }
 
-function renderResult(guesses: Guesses, chosen: "best" | "second", halfSteps: number): string {
+function renderResult(guesses: Guesses, chosen: Choice, halfSteps: number): string {
   const found = chosen === "second" && guesses.second ? guesses.second : guesses.best;
   const key = transpose(found, halfSteps);
   const chords = keyChords(key);
 
-  const guessButton = (which: "best" | "second", k: Key) =>
+  const guessButton = (which: Choice, k: Key) =>
     `<button class="guess ${which === chosen ? "chosen" : ""}" data-action="choose-${which}">${keyName(k)}</button>`;
 
   const moved =
@@ -85,26 +90,27 @@ function renderResult(guesses: Guesses, chosen: "best" | "second", halfSteps: nu
 
     <section>
       <p class="label">Main chords. Tap to hear:</p>
-      <div class="chords main">${chords.main.map(chordCard).join("")}</div>
+      <div class="chords main">${chords.main.map((c) => chordCard(c, key)).join("")}</div>
       <p class="label">Extra chords</p>
-      <div class="chords extra">${chords.extra.map(chordCard).join("")}</div>
+      <div class="chords extra">${chords.extra.map((c) => chordCard(c, key)).join("")}</div>
     </section>
 
     <button data-action="listen">🎤 Listen again</button>`;
 }
 
-function chordCard(chord: Chord): string {
-  const shape = chordShape(chord);
-  return `<button class="chord" data-action="strum" data-shape="${shape.join(",")}">
-      <span class="name">${chordName(chord)}</span>${chordDiagram(shape)}</button>`;
+function chordCard(chord: Chord, key: Key): string {
+  return `<button class="chord" data-action="strum" data-root="${chord.root}" data-quality="${chord.quality}">
+      <span class="name">${chordName(chord, key)}</span>${chordDiagram(chordShape(chord))}</button>`;
 }
 
 async function listen(): Promise<void> {
   show({ kind: "listening", secondsSoFar: 0 });
+  finishSoon = false;
   try {
     listening = await startListening(LISTEN_SECONDS, (secondsSoFar) => {
       if (screen.kind === "listening") updateCountdown(secondsSoFar);
     });
+    if (finishSoon) listening.finish();
     const guesses = await listening.result;
     show(
       guesses
@@ -131,17 +137,22 @@ app.addEventListener("click", (event) => {
   const action = button.dataset.action;
 
   if (action === "listen") return void listen();
-  if (action === "finish") return listening?.finish();
+  if (action === "finish") {
+    finishSoon = true;
+    return listening?.finish();
+  }
   if (action === "strum") {
-    return strum(button.dataset.shape!.split(",").map(Number) as unknown as [number, number, number, number]);
+    const { root, quality } = button.dataset;
+    return strum(chordShape({ root: Number(root), quality: quality as Chord["quality"] }));
   }
 
   if (screen.kind !== "result") return;
   if (action === "lower") show({ ...screen, halfSteps: screen.halfSteps - 1 });
   if (action === "higher") show({ ...screen, halfSteps: screen.halfSteps + 1 });
   if (action === "reset") show({ ...screen, halfSteps: 0 });
-  if (action === "choose-best") show({ ...screen, chosen: "best" });
-  if (action === "choose-second") show({ ...screen, chosen: "second" });
+  // Switching guesses starts that key from its original position.
+  if (action === "choose-best") show({ ...screen, chosen: "best", halfSteps: 0 });
+  if (action === "choose-second") show({ ...screen, chosen: "second", halfSteps: 0 });
 });
 
 show(screen);

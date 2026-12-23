@@ -1,7 +1,7 @@
 // Draws a ukulele chord shape: four strings (G C E A, left to right), the nut at the top,
 // a dot where each finger goes, and a small circle above any string played open.
 
-import type { Shape } from "./music";
+import { STRING_NAMES, type Shape } from "./music";
 
 const FRETS_SHOWN = 4;
 const STRING_GAP = 16;
@@ -19,7 +19,7 @@ export function chordDiagram(shape: Shape): string {
     const y = TOP + f * FRET_GAP;
     parts.push(`<line x1="${LEFT}" y1="${y}" x2="${LEFT + STRING_GAP * 3}" y2="${y}" class="fret"/>`);
   }
-  ["G", "C", "E", "A"].forEach((label, s) => {
+  STRING_NAMES.forEach((label, s) => {
     const x = LEFT + s * STRING_GAP;
     parts.push(`<line x1="${x}" y1="${TOP}" x2="${x}" y2="${TOP + FRET_GAP * FRETS_SHOWN}" class="string"/>`);
     parts.push(`<text x="${x}" y="${height - 2}" class="label">${label}</text>`);

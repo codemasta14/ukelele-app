@@ -5,7 +5,7 @@
 // compare that note pattern with the typical pattern of each of the 24 major and minor keys
 // (the Krumhansl–Kessler key profiles). The closest match is the best guess.
 
-import type { Key, Mode } from "./music";
+import { type Key, type Mode, mod12 } from "./music";
 
 const MAJOR_PROFILE = [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88];
 const MINOR_PROFILE = [6.33, 2.68, 3.52, 5.38, 2.6, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17];
@@ -14,11 +14,11 @@ const LOWEST_FREQUENCY = 60; // Hz, a little below the lowest bass notes we care
 const HIGHEST_FREQUENCY = 2000; // Hz, above this it is mostly overtones and cymbals
 
 /** How loud (root mean square, 0–1) a moment must be to count as hearing the song. */
-export const LOUD_ENOUGH = 0.01;
+const LOUD_ENOUGH = 0.01;
 /** How many loud moments we need before trusting an answer (about two seconds). */
-export const MOMENTS_NEEDED = 20;
+const MOMENTS_NEEDED = 20;
 /** Guesses closer than this count as a close call, so the second guess is shown too. */
-export const CLOSE_CALL = 0.08;
+const CLOSE_CALL = 0.08;
 
 // When an instrument plays a note, it also sounds quieter overtones at 2, 3, 4, 5… times its
 // frequency. Overtones 3, 5, 6 and 7 land on *different* notes (19, 28, 31 and 34 half steps up)
@@ -64,7 +64,7 @@ export function spectrumToNoteStrengths(
   }
 
   const strengths = new Array<number>(12).fill(0);
-  for (const [midi, strength] of byMidi) strengths[((midi % 12) + 12) % 12] += strength;
+  for (const [midi, strength] of byMidi) strengths[mod12(midi)] += strength;
   return strengths;
 }
 
@@ -135,13 +135,9 @@ export class KeyFinder {
     this.loudMoments++;
   }
 
-  get heardEnough(): boolean {
-    return this.loudMoments >= MOMENTS_NEEDED;
-  }
-
   /** The best guess (and a second guess for a close call), or null if it hasn't heard enough. */
   guesses(): Guesses | null {
-    if (!this.heardEnough) return null;
+    if (this.loudMoments < MOMENTS_NEEDED) return null;
     return chooseGuesses(rankKeys(this.totals));
   }
 }
