@@ -30,17 +30,24 @@ function render(s: Screen): string {
           then tap <strong>Listen</strong>. Keep the music going for about ${LISTEN_SECONDS} seconds.</p>
         <button class="primary" data-action="listen">🎤 Listen</button>`;
 
-    case "listening": {
-      const percent = Math.round((s.secondsSoFar / LISTEN_SECONDS) * 100);
+    case "listening":
       return `
-        <p class="status">Listening… ${Math.ceil(LISTEN_SECONDS - s.secondsSoFar)} s</p>
-        <div class="progress"><div style="width:${percent}%"></div></div>
+        <p class="status">${countdownText(s.secondsSoFar)}</p>
+        <div class="progress"><div style="width:${countdownPercent(s.secondsSoFar)}%"></div></div>
         <button data-action="finish">Done listening</button>`;
-    }
 
     case "result":
       return renderResult(s.guesses, s.chosen, s.halfSteps);
   }
+}
+
+const countdownText = (secondsSoFar: number) => `Listening… ${Math.ceil(LISTEN_SECONDS - secondsSoFar)} s`;
+const countdownPercent = (secondsSoFar: number) => Math.round((secondsSoFar / LISTEN_SECONDS) * 100);
+
+/** Update only the countdown, so the Done listening button stays put and can't miss a tap. */
+function updateCountdown(secondsSoFar: number): void {
+  app.querySelector(".status")!.textContent = countdownText(secondsSoFar);
+  app.querySelector<HTMLDivElement>(".progress div")!.style.width = `${countdownPercent(secondsSoFar)}%`;
 }
 
 function renderResult(guesses: Guesses, chosen: "best" | "second", halfSteps: number): string {
@@ -96,7 +103,7 @@ async function listen(): Promise<void> {
   show({ kind: "listening", secondsSoFar: 0 });
   try {
     listening = await startListening(LISTEN_SECONDS, (secondsSoFar) => {
-      if (screen.kind === "listening") show({ kind: "listening", secondsSoFar });
+      if (screen.kind === "listening") updateCountdown(secondsSoFar);
     });
     const guesses = await listening.result;
     show(

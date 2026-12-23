@@ -10,11 +10,11 @@ const QUIET = 0.001;
 const midiToFrequency = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
 
 /** A fake microphone spectrum (in decibels, like the browser gives) with these notes and some harmonics. */
-function spectrumOf(midiNotes: number[]): Float32Array {
+function spectrumOf(midiNotes: number[], harmonics = 4): Float32Array {
   const bins = FFT_SIZE / 2;
   const linear = new Float32Array(bins).fill(1e-5);
   for (const midi of midiNotes) {
-    for (let harmonic = 1; harmonic <= 4; harmonic++) {
+    for (let harmonic = 1; harmonic <= harmonics; harmonic++) {
       const bin = Math.round((midiToFrequency(midi) * harmonic) / (SAMPLE_RATE / FFT_SIZE));
       if (bin < bins) linear[bin] += 1 / harmonic;
     }
@@ -22,10 +22,10 @@ function spectrumOf(midiNotes: number[]): Float32Array {
   return linear.map((v) => 20 * Math.log10(v));
 }
 
-function listenTo(chordsInMidi: number[][], repeats = 10): KeyFinder {
+function listenTo(chordsInMidi: number[][], repeats = 10, harmonics = 4): KeyFinder {
   const finder = new KeyFinder(SAMPLE_RATE, FFT_SIZE);
   for (let r = 0; r < repeats; r++) {
-    for (const notes of chordsInMidi) finder.addFrame(spectrumOf(notes), LOUD);
+    for (const notes of chordsInMidi) finder.addFrame(spectrumOf(notes, harmonics), LOUD);
   }
   return finder;
 }
@@ -84,6 +84,13 @@ describe("finding the key of a song", () => {
 
   it("finds G major from a G–C–D–G song", () => {
     expect(keyName(listenTo([G, C, D, G, Em, D]).guesses()!.best)).toBe("G major");
+  });
+
+  it("isn't fooled by the overtones of bright, buzzy instruments", () => {
+    const BRIGHT = 10;
+    expect(keyName(listenTo([G, C, D, G, Em, D], 10, BRIGHT).guesses()!.best)).toBe("G major");
+    expect(keyName(listenTo([C, F, G, C, Am, G], 10, BRIGHT).guesses()!.best)).toBe("C major");
+    expect(keyName(listenTo([Am, Dm, E, Am], 10, BRIGHT).guesses()!.best)).toBe("A minor");
   });
 
   it("finds A minor from an Am–Dm–E–Am song", () => {

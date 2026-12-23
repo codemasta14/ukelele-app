@@ -20,16 +20,28 @@ export const MOMENTS_NEEDED = 20;
 /** Guesses closer than this count as a close call, so the second guess is shown too. */
 export const CLOSE_CALL = 0.08;
 
+// When an instrument plays a note, it also sounds quieter overtones at 2, 3, 4, 5… times its
+// frequency. Overtones 3, 5, 6 and 7 land on *different* notes (19, 28, 31 and 34 half steps up)
+// and would pull the answer toward the wrong key, so we take them back out.
+const MISLEADING_OVERTONES = [
+  { halfSteps: 19, number: 3 },
+  { halfSteps: 28, number: 5 },
+  { halfSteps: 31, number: 6 },
+  { halfSteps: 34, number: 7 },
+];
+
 /** How strong each of the 12 notes (0 = C … 11 = B) is in one spectrum given in decibels. */
 export function spectrumToNoteStrengths(
   spectrumDb: Float32Array,
   sampleRate: number,
   fftSize: number,
 ): number[] {
-  const strengths = new Array<number>(12).fill(0);
   const binWidth = sampleRate / fftSize;
   const firstBin = Math.max(1, Math.ceil(LOWEST_FREQUENCY / binWidth));
   const lastBin = Math.min(spectrumDb.length - 1, Math.floor(HIGHEST_FREQUENCY / binWidth));
+
+  // How strong each piano-key note (MIDI number) is.
+  const byMidi = new Map<number, number>();
   for (let bin = firstBin; bin <= lastBin; bin++) {
     const db = spectrumDb[bin];
     if (!Number.isFinite(db)) continue;
@@ -37,8 +49,22 @@ export function spectrumToNoteStrengths(
     const nearest = Math.round(midi);
     // Frequencies far from any real note (between two notes) count for less.
     const inTune = 1 - Math.abs(midi - nearest) * 2;
-    strengths[((nearest % 12) + 12) % 12] += 10 ** (db / 20) * inTune;
+    byMidi.set(nearest, (byMidi.get(nearest) ?? 0) + 10 ** (db / 20) * inTune);
   }
+
+  // Lowest notes first: remove each note's likely overtones from the notes above it.
+  const notes = [...byMidi.keys()].sort((a, b) => a - b);
+  for (const midi of notes) {
+    const strength = byMidi.get(midi)!;
+    for (const overtone of MISLEADING_OVERTONES) {
+      const above = midi + overtone.halfSteps;
+      const current = byMidi.get(above);
+      if (current !== undefined) byMidi.set(above, Math.max(0, current - strength / overtone.number));
+    }
+  }
+
+  const strengths = new Array<number>(12).fill(0);
+  for (const [midi, strength] of byMidi) strengths[((midi % 12) + 12) % 12] += strength;
   return strengths;
 }
 
