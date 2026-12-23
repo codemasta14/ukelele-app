@@ -39,7 +39,6 @@ function render(s: Screen): string {
       return `
         <p class="status">${countdownText(s.secondsSoFar)}</p>
         <div class="progress"><div style="width:${countdownPercent(s.secondsSoFar)}%"></div></div>
-        <p class="debug-mic" style="font:12px monospace;word-break:break-all"></p>
         <button data-action="finish">Done listening</button>`;
 
     case "result":
@@ -108,10 +107,8 @@ async function listen(): Promise<void> {
   show({ kind: "listening", secondsSoFar: 0 });
   finishSoon = false;
   try {
-    listening = await startListening(LISTEN_SECONDS, (secondsSoFar, debug) => {
+    listening = await startListening(LISTEN_SECONDS, (secondsSoFar) => {
       if (screen.kind === "listening") updateCountdown(secondsSoFar);
-      const debugLine = app.querySelector(".debug-mic"); // [DEBUG-mic]
-      if (debugLine && debug) debugLine.textContent = debug; // [DEBUG-mic]
     });
     if (finishSoon) listening.finish();
     const guesses = await listening.result;

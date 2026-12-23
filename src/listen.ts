@@ -16,7 +16,7 @@ export interface Listening {
 
 export async function startListening(
   seconds: number,
-  onProgress: (secondsSoFar: number, debug?: string) => void, // [DEBUG-mic]
+  onProgress: (secondsSoFar: number) => void,
 ): Promise<Listening> {
   if (!navigator.mediaDevices?.getUserMedia) {
     throw new ListenError(
@@ -68,8 +68,6 @@ export async function startListening(
   const spectrum = new Float32Array(analyser.frequencyBinCount);
   const wave = new Float32Array(analyser.fftSize);
   const startedAt = performance.now();
-  let peakRms = 0; // [DEBUG-mic]
-  let loudCount = 0; // [DEBUG-mic]
 
   let finish!: () => void;
   const result = new Promise<Guesses | null>((resolve) => {
@@ -82,12 +80,7 @@ export async function startListening(
       finder.addFrame(spectrum, Math.sqrt(sumOfSquares / wave.length));
 
       const secondsSoFar = (performance.now() - startedAt) / 1000;
-      // [DEBUG-mic] temporary readout of what the microphone hears
-      const rms = Math.sqrt(sumOfSquares / wave.length);
-      peakRms = Math.max(peakRms, rms); // [DEBUG-mic]
-      if (rms >= 0.01) loudCount++; // [DEBUG-mic]
-      const settings = stream.getAudioTracks()[0]?.getSettings() ?? {}; // [DEBUG-mic]
-      onProgress(Math.min(secondsSoFar, seconds), `level ${rms.toFixed(4)} · peak ${peakRms.toFixed(4)} · loud moments ${loudCount} · ${context.state} · ${context.sampleRate} Hz · track ${stream.getAudioTracks()[0]?.readyState}/${stream.getAudioTracks()[0]?.muted ? "muted" : "unmuted"} · agc ${String(settings.autoGainControl)}`); // [DEBUG-mic]
+      onProgress(Math.min(secondsSoFar, seconds));
       if (secondsSoFar >= seconds) finish();
     }, MOMENT_MS);
 
