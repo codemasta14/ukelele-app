@@ -32,6 +32,15 @@ A key whose chords are mostly simple shapes on the ukulele (C, G, F, A, D and th
 marked with a star so she can pick a key that suits both her voice and her fingers.
 _Avoid_: beginner key, simple key
 
+**Best guess**:
+The **Key** the app thinks most likely after **Listening**. Always shown.
+_Avoid_: result, answer
+
+**Second guess**:
+Another likely **Key**, shown only when the app is unsure (often a key that shares the best guess's chords,
+such as E minor for G major). She can tap it to see its **Key chords**, or listen again.
+_Avoid_: alternative, runner-up
+
 ## Relationships
 
 - A song has one **Key**
