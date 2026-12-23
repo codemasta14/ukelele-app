@@ -13,8 +13,14 @@ const MINOR_PROFILE = [6.33, 2.68, 3.52, 5.38, 2.6, 3.53, 2.54, 4.75, 3.98, 2.69
 const LOWEST_FREQUENCY = 60; // Hz, a little below the lowest bass notes we care about
 const HIGHEST_FREQUENCY = 2000; // Hz, above this it is mostly overtones and cymbals
 
-/** How loud (root mean square, 0–1) a moment must be to count as hearing the song. */
-const LOUD_ENOUGH = 0.01;
+/**
+ * How loud (root mean square, 0–1) a moment must be to count as hearing the song at all.
+ * Phone microphones hear music from another device much more faintly than laptops do, so this
+ * is low: just above the hiss of a quiet room.
+ */
+const LOUD_ENOUGH = 0.002;
+/** Moments much quieter than the loudest one (here, a tenth as loud) are pauses or hum, not the song. */
+const GAP_FRACTION = 0.1;
 /** How many loud moments we need before trusting an answer (about two seconds). */
 const MOMENTS_NEEDED = 20;
 /** Guesses closer than this count as a close call, so the second guess is shown too. */
@@ -116,8 +122,8 @@ export function chooseGuesses(ranked: RankedKey[]): Guesses {
 
 /** Collects moments of sound during one listen and gives the key guesses at the end. */
 export class KeyFinder {
-  private totals = new Array<number>(12).fill(0);
-  private loudMoments = 0;
+  /** Each loud-enough moment: how loud it was, and its note pattern (adding up to 1). */
+  private moments: { loudness: number; notes: number[] }[] = [];
 
   constructor(
     private readonly sampleRate: number,
@@ -131,13 +137,16 @@ export class KeyFinder {
     const sum = strengths.reduce((s, x) => s + x, 0);
     if (sum <= 0) return;
     // Each moment counts equally, so one loud bang can't drown out the rest of the song.
-    strengths.forEach((s, note) => (this.totals[note] += s / sum));
-    this.loudMoments++;
+    this.moments.push({ loudness, notes: strengths.map((s) => s / sum) });
   }
 
   /** The best guess (and a second guess for a close call), or null if it hasn't heard enough. */
   guesses(): Guesses | null {
-    if (this.loudMoments < MOMENTS_NEEDED) return null;
-    return chooseGuesses(rankKeys(this.totals));
+    const loudest = Math.max(0, ...this.moments.map((m) => m.loudness));
+    const song = this.moments.filter((m) => m.loudness >= loudest * GAP_FRACTION);
+    if (song.length < MOMENTS_NEEDED) return null;
+    const totals = new Array<number>(12).fill(0);
+    for (const moment of song) moment.notes.forEach((s, note) => (totals[note] += s));
+    return chooseGuesses(rankKeys(totals));
   }
 }

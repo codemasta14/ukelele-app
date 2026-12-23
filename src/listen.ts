@@ -24,29 +24,38 @@ export async function startListening(
     );
   }
 
-  // Create the audio context straight away, while the browser still counts this as part of
-  // the tap. Safari otherwise starts it paused, and the app would hear only silence.
-  const context = new AudioContext();
-  void context.resume();
+  // Start an audio context straight away, while the browser still counts this as part of the
+  // tap. Safari otherwise refuses to start audio later, and the app would hear only silence.
+  const unlock = new AudioContext();
+  void unlock.resume();
 
   let stream: MediaStream;
   try {
     stream = await navigator.mediaDevices.getUserMedia({
-      // Phone-call clean-up features would treat the music as noise, so turn them off.
-      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+      // Phone-call clean-up features would treat the music as noise, so turn those off. Automatic
+      // volume stays on: without it an iPhone hears music from another device too faintly.
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true },
     });
   } catch {
-    void context.close();
+    void unlock.close();
     throw new ListenError(
       "The app needs your permission to use the microphone. Allow it in your browser's settings, then tap Listen again.",
     );
   }
 
+  // On iPhones, an audio context made before the microphone switched on hears only silence, so
+  // make the one we listen with now. Once the microphone is on, the browser lets it start.
+  void unlock.close();
+  const context = new AudioContext();
   const analyser = context.createAnalyser();
   try {
     analyser.fftSize = FFT_SIZE;
     analyser.smoothingTimeConstant = 0;
     context.createMediaStreamSource(stream).connect(analyser);
+    // Safari only runs sound that ends at the speaker, so send it there, turned all the way down.
+    const mute = context.createGain();
+    mute.gain.value = 0;
+    analyser.connect(mute).connect(context.destination);
     await context.resume();
   } catch (error) {
     // Never leave the microphone switched on if setting up fails.

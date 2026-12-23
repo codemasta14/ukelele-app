@@ -22,10 +22,10 @@ function spectrumOf(midiNotes: number[], harmonics = 4): Float32Array {
   return linear.map((v) => 20 * Math.log10(v));
 }
 
-function listenTo(chordsInMidi: number[][], repeats = 10, harmonics = 4): KeyFinder {
+function listenTo(chordsInMidi: number[][], repeats = 10, harmonics = 4, loudness = LOUD): KeyFinder {
   const finder = new KeyFinder(SAMPLE_RATE, FFT_SIZE);
   for (let r = 0; r < repeats; r++) {
-    for (const notes of chordsInMidi) finder.addFrame(spectrumOf(notes, harmonics), LOUD);
+    for (const notes of chordsInMidi) finder.addFrame(spectrumOf(notes, harmonics), loudness);
   }
   return finder;
 }
@@ -101,6 +101,20 @@ describe("finding the key of a song", () => {
     const finder = new KeyFinder(SAMPLE_RATE, FFT_SIZE);
     for (let i = 0; i < 50; i++) finder.addFrame(spectrumOf([60]), QUIET);
     expect(finder.guesses()).toBeNull();
+  });
+
+  it("still finds the key when a phone microphone hears the song only faintly", () => {
+    // An iPhone microphone without automatic volume boost hears a laptop across the table at
+    // about this level, well below what a laptop's own microphone hears.
+    const FAINT = 0.004;
+    expect(keyName(listenTo([G, C, D, G], 10, 4, FAINT).guesses()!.best)).toBe("G major");
+  });
+
+  it("ignores quiet gaps between loud parts of the song", () => {
+    const finder = listenTo([Am, Dm, E, Am]);
+    // Background hum during pauses, much quieter than the music: it must not pull toward C.
+    for (let i = 0; i < 200; i++) finder.addFrame(spectrumOf([48, 60, 64, 67]), 0.004);
+    expect(keyName(finder.guesses()!.best)).toBe("A minor");
   });
 
   it("has no answer from just a moment of sound", () => {
